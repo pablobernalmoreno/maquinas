@@ -1,49 +1,102 @@
+@import "tailwindcss";
+
+/* Colores de la app. Cambian solos con el tema del sistema. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --fondo: #f5f6f8;
+  --panel: #ffffff;
+  --suave: #eef0f4;
+  --texto: #111827;
+  --tenue: #6b7280;
+  --borde: #e2e5ea;
+  --acento: #4f46e5;
+  --error: #b91c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
+    --fondo: #0b0d12;
+    --panel: #14171f;
+    --suave: #1c2029;
+    --texto: #e8eaf0;
+    --tenue: #9aa1af;
+    --borde: #2a2f3b;
+    --acento: #818cf8;
+    --error: #f87171;
     color-scheme: dark;
   }
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-suave: var(--suave);
+  --color-texto: var(--texto);
+  --color-tenue: var(--tenue);
+  --color-borde: var(--borde);
+  --color-acento: var(--acento);
+  --color-error: var(--error);
+}
+
+@layer base {
+  body { @apply bg-fondo text-texto antialiased; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply mt-2 text-lg font-semibold tracking-tight; }
+  a { @apply text-acento; }
+
+  input:not([type="checkbox"]), select, textarea {
+    @apply rounded-lg border border-borde bg-panel px-3 py-2 text-base text-texto shadow-xs outline-none transition focus:border-acento focus:ring-3 focus:ring-acento/25;
+  }
+  input[type="checkbox"] { @apply size-4 accent-acento; }
+
+  button {
+    @apply cursor-pointer rounded-lg border border-acento bg-acento px-4 py-2 font-medium text-white shadow-xs transition hover:brightness-110 focus-visible:ring-3 focus-visible:ring-acento/40 disabled:cursor-default disabled:opacity-50 dark:text-gray-950;
+  }
+
+  table { @apply w-full border-collapse text-sm; }
+  th { @apply bg-suave px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-tenue; }
+  td { @apply border-t border-borde px-3 py-2 text-left; }
+  tbody tr { @apply transition-colors hover:bg-suave/60; }
+  summary { @apply cursor-pointer font-medium; }
+}
+
+@layer components {
+  main { @apply mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6; }
+  main.login { @apply min-h-dvh max-w-sm justify-center; }
+
+  button.secundario { @apply border-borde bg-panel text-acento hover:bg-suave hover:brightness-100 dark:text-acento; }
+
+  /* Las tablas fuera de la cuadrícula van en una tarjeta. */
+  main form > table, .desplazable { @apply overflow-hidden rounded-xl border border-borde bg-panel shadow-xs; }
+  .desplazable { @apply overflow-x-auto; }
+
+  input.cantidad { @apply w-20 text-right tabular-nums; }
+  .numero { @apply whitespace-nowrap text-right tabular-nums; }
+
+  .columna, .columna label:not(.barra) { @apply flex flex-col gap-2; }
+  .barra { @apply flex flex-wrap items-center gap-3; }
+  div.barra { @apply sticky bottom-0 -mx-4 bg-fondo/90 px-4 py-3 backdrop-blur; }
+  .tarjeta { @apply rounded-xl border border-borde bg-panel p-4 shadow-xs; }
+  .tarjeta div.barra { @apply static mx-0 bg-transparent p-0 backdrop-blur-none; }
+  details[open] > summary { @apply mb-3; }
+  .marca { @apply ml-2 inline-block rounded-full bg-suave px-2 py-0.5 text-xs font-medium text-tenue; }
+  .error { @apply text-error; }
+
+  .renglon { @apply grid grid-cols-[1fr_auto] items-center gap-2 border-b border-borde pb-3; }
+  .renglon select { @apply col-span-full min-w-0; }
+  select.dudoso { @apply border-error; }
+
+  /* Cuadrícula mensual: encabezado y columna de productos quedan fijos al desplazar. */
+  main:has(.cuadricula) { @apply max-w-none; }
+  .cuadricula { @apply max-h-[75vh] overflow-auto rounded-xl border border-borde bg-panel shadow-xs; }
+  .cuadricula table { @apply w-auto border-separate border-spacing-0; }
+  .cuadricula th, .cuadricula td { @apply min-w-9 whitespace-nowrap border-r border-t-0 border-b border-borde px-1.5 py-1.5 text-right tabular-nums; }
+  .cuadricula th { @apply bg-suave; }
+  .cuadricula td { @apply bg-panel; }
+  .cuadricula th.dia { @apply text-center; }
+  .cuadricula thead { @apply sticky top-0 z-20; }
+  .cuadricula tfoot { @apply sticky bottom-0 z-20; }
+  .cuadricula tfoot td { @apply bg-suave font-semibold; }
+  .cuadricula tr > th:first-child { @apply sticky left-0 z-10 min-w-40 max-w-56 whitespace-normal text-left normal-case tracking-normal text-texto; }
+  .cuadricula tbody tr > th:first-child { @apply bg-panel font-normal; }
+  .cuadricula thead tr:nth-child(2) > th:first-child { @apply static min-w-9 text-right text-tenue; }
 }
