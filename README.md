@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Máquinas
 
-## Getting Started
+Registro diario de las cajas que se llevan Jarol y Victor.
 
-First, run the development server:
+## Configuración
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Crea `.env.local`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<proyecto>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+En un hosting hay que definir las mismas variables.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```
+pnpm install
+pnpm dev
+pnpm test
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Base de datos
 
-## Learn More
+Las migraciones están en `supabase/migrations/`. Todo usa el prefijo `maq_` porque el proyecto se comparte con otras apps.
+Para autorizar una cuenta: `insert into public.maq_usuarios (user_id) values ('<id de auth.users>');`
 
-To learn more about Next.js, take a look at the following resources:
+## Importar el Excel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Deja el archivo en `data/Diciembre.xlsx` (no se sube al repositorio) y ejecuta:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+node scripts/importar-excel.mjs
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Genera `data/importacion.sql` y muestra los totales para verificar. Se puede ejecutar más de una vez sin duplicar,
+pero vuelve a crear los registros importados que se hayan borrado desde la app.

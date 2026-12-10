@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# datos del negocio (Excel y SQL de importación)
+/data/
+
+# configuración local de MCP
+.mcp.json
