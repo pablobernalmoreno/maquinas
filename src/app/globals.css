@@ -99,4 +99,14 @@
   .cuadricula tr > th:first-child { @apply sticky left-0 z-10 min-w-40 max-w-56 whitespace-normal text-left normal-case tracking-normal text-texto; }
   .cuadricula tbody tr > th:first-child { @apply bg-panel font-normal; }
   .cuadricula thead tr:nth-child(2) > th:first-child { @apply static min-w-9 text-right text-tenue; }
+
+  dialog.modal { @apply m-auto w-[min(28rem,calc(100%-2rem))] flex-col gap-3 rounded-xl border border-borde bg-panel p-5 text-texto shadow-lg open:flex backdrop:bg-black/40; }
+  dialog.modal h2 { @apply mt-0; }
+
+  /* Anuncio de producto borrado: la barra se vacía en el tiempo que le queda. */
+  .anuncio { @apply fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md overflow-hidden rounded-xl border border-borde bg-panel shadow-lg; }
+  .anuncio-barra { @apply h-1 origin-left bg-acento; animation: vaciar var(--duracion) linear forwards; }
+  @media (prefers-reduced-motion: reduce) { .anuncio-barra { animation: none; } }
 }
+
+@keyframes vaciar { from { transform: scaleX(1); } to { transform: scaleX(0); } }

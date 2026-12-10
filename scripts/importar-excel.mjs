@@ -110,7 +110,7 @@ const salida = `begin;
 
 insert into public.maq_productos (nombre, precio_venta, costo_unitario, unidades_por_caja) values
 ${productos.map((p) => `  (${[p.nombre, p.precio, p.costo, p.unidades].map(sql).join(", ")})`).join(",\n")}
-on conflict (nombre) do nothing;
+on conflict (nombre) where borrado_en is null do nothing;
 
 insert into public.maq_entregas (fecha, persona_id, producto_id, cajas)
 select v.fecha::date, pe.id, pr.id, v.cajas
@@ -118,7 +118,7 @@ from (values
 ${entregas.map((e) => `  (${[e.fecha, e.persona, e.nombre, e.cajas].map(sql).join(", ")})`).join(",\n")}
 ) as v (fecha, persona, producto, cajas)
 join public.maq_personas pe on pe.nombre = v.persona
-join public.maq_productos pr on pr.nombre = v.producto
+join public.maq_productos pr on pr.nombre = v.producto and pr.borrado_en is null
 on conflict (fecha, persona_id, producto_id) do nothing;
 
 commit;
