@@ -10,6 +10,7 @@ export default async function Productos() {
   const { data, error } = await supabase
     .from("maq_productos")
     .select("id, nombre, precio_venta, costo_unitario, unidades_por_caja, activo")
+    .is("borrado_en", null)
     .order("nombre");
   if (error) throw new Error(error.message);
 
