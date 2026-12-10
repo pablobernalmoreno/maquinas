@@ -10,18 +10,18 @@
 
 ## 2. Productos
 
-- [ ] 2.1 Filtrar los productos borrados en `/productos` y verificar que uno marcado a mano como borrado no aparece ni cuenta en el total
-- [ ] 2.2 Añadir el modal de confirmación a `FormularioProducto` y verificar los escenarios de "Desactivar productos": aparece solo al desactivar, cancelar no guarda y la fecha es hoy + 30 días en hora de Colombia
+- [x] 2.1 Filtrar los productos borrados en `/productos` y verificar que uno marcado a mano como borrado no aparece ni cuenta en el total
+- [x] 2.2 Añadir el modal de confirmación a `FormularioProducto` y verificar los escenarios de "Desactivar productos": aparece solo al desactivar, cancelar no guarda y la fecha es hoy + 30 días en hora de Colombia
 - [x] 2.3 Verificar el escenario "Nombre de un producto borrado": crear un producto con el nombre de uno borrado funciona y repetir el de uno vigente da el error
 
 ## 3. Anuncio
 
 - [x] 3.1 Extraer a `src/lib/` la lógica pura de los anuncios (qué ids mostrar y cómo recortar la lista vista) con pruebas en `test/` y verificar que `pnpm test` pasa
-- [ ] 3.2 Añadir al layout el anuncio con cierre, barra de 10 s y `localStorage`, y verificar los escenarios de "Anuncio de producto borrado" en el navegador, también con recarga y con `prefers-reduced-motion`
+- [x] 3.2 Añadir al layout el anuncio con cierre, barra de 10 s y `localStorage`, y verificar los escenarios de "Anuncio de producto borrado" en el navegador, también con recarga y con `prefers-reduced-motion`
 
 ## 4. Integración
 
-- [ ] 4.1 Ejecutar `pnpm lint`, `pnpm test` y `pnpm build` sin errores y recorrer en el navegador: desactivar con confirmación, marcar el producto como borrado con `maq_borrar_inactivos()` tras ajustar su fecha, ver el anuncio y comprobar que `/resumen` no cambia
+- [x] 4.1 Ejecutar `pnpm lint`, `pnpm test` y `pnpm build` sin errores y recorrer en el navegador: desactivar con confirmación, marcar el producto como borrado con `maq_borrar_inactivos()` tras ajustar su fecha, ver el anuncio y comprobar que `/resumen` no cambia
 
 ## Workflow follow-up
 
