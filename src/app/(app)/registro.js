@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { guardarDia } from "./actions";
 import { PegarMensaje } from "./pegar";
 import { useFormulario } from "./usar-formulario";
@@ -10,13 +10,26 @@ export function Registro({ fecha, personas, productos, cantidades }) {
   const [busqueda, setBusqueda] = useState("");
   const filtro = busqueda.trim().toLocaleLowerCase("es");
   const formulario = useRef(null);
+  // Aviso del último llenado sin pendientes; `vez` cambia en cada llenado para volver a bajar.
+  const [llenado, setLlenado] = useState(null);
 
   // Reemplaza la cantidad de las casillas leídas; nada se guarda hasta tocar Guardar.
-  function llenar(persona, totales) {
+  function llenar(persona, totales, pendientes) {
     for (const [producto, cajas] of totales) {
       formulario.current.elements[`c-${persona}-${producto}`].value = cajas;
     }
+    if (pendientes) return;
+    // Sin búsqueda para que ninguna fila llenada quede escondida.
+    setBusqueda("");
+    setLlenado((anterior) => ({ casillas: totales.size, vez: (anterior?.vez ?? 0) + 1 }));
   }
+
+  // Baja a la tabla después de que se muestran las filas y el aviso.
+  useEffect(() => {
+    if (!llenado) return;
+    const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    formulario.current.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  }, [llenado]);
 
   return (
     <>
@@ -28,8 +41,13 @@ export function Registro({ fecha, personas, productos, cantidades }) {
         value={busqueda}
         onChange={(e) => setBusqueda(e.target.value)}
       />
-      <form ref={formulario} onSubmit={onSubmit} noValidate>
+      <form ref={formulario} onSubmit={onSubmit} noValidate className="scroll-mt-20">
         <input type="hidden" name="fecha" value={fecha} />
+        {llenado && (
+          <p role="status" className="mb-3">
+            {llenado.casillas} casillas llenas. Revísalas y toca Guardar.
+          </p>
+        )}
         <table>
           <thead>
             <tr>

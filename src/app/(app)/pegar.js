@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buscarProducto, leerMensaje, normalizar } from "@/lib/mensaje.mjs";
 
 // Abreviaturas que el usuario ya resolvió, guardadas en este dispositivo.
@@ -19,6 +19,16 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
   const [mensaje, setMensaje] = useState("");
   const [renglones, setRenglones] = useState(null);
   const [aviso, setAviso] = useState("");
+  const tarjeta = useRef(null);
+  const primerRenglon = useRef(null);
+  // Cambia en cada llenado con pendientes para volver a bajar al primero.
+  const [faltan, setFaltan] = useState(0);
+
+  useEffect(() => {
+    if (!faltan) return;
+    const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    primerRenglon.current?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+  }, [faltan]);
 
   function leer() {
     const abreviaturas = leerAbreviaturas();
@@ -58,18 +68,24 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
     } catch {
       // Sin almacenamiento solo se pierde la memoria de abreviaturas.
     }
-    onLlenar(persona, totales);
-    setRenglones(pendientes.length ? pendientes : null);
-    if (!pendientes.length) setMensaje("");
-    setAviso(
-      `${totales.size} casillas llenas. Revísalas y toca Guardar.` +
-        (pendientes.length ? ` Faltan ${pendientes.length} renglones por completar.` : ""),
-    );
+    onLlenar(persona, totales, pendientes.length);
+    if (pendientes.length) {
+      // Se queda abierta y baja al primer pendiente; el registro no baja todavía.
+      setRenglones(pendientes);
+      setFaltan((vez) => vez + 1);
+      setAviso(`${totales.size} casillas llenas. Faltan ${pendientes.length} renglones por completar.`);
+      return;
+    }
+    // Todo resuelto: se cierra y el registro muestra el aviso junto a la tabla.
+    setRenglones(null);
+    setMensaje("");
+    setAviso("");
+    tarjeta.current.open = false;
   }
 
   return (
-    <details className="tarjeta">
-      <summary>Pegar mensaje de WhatsApp</summary>
+    <details className="tarjeta" ref={tarjeta}>
+      <summary>Lectura automática, escribe el mensaje</summary>
       <div className="columna">
         <label className="barra">
           Persona
@@ -87,7 +103,7 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
         <button type="button" onClick={leer} disabled={!mensaje.trim()}>Leer</button>
 
         {renglones?.map((r, i) => (
-          <div className="renglon" key={i}>
+          <div className="renglon scroll-mt-20" key={i} ref={i === 0 ? primerRenglon : undefined}>
             <span>{r.original}</span>
             <input
               className="cantidad"
