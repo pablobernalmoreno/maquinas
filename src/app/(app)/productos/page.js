@@ -1,9 +1,22 @@
+import { Suspense } from "react";
 import { exigirSesion } from "@/lib/supabase/server";
 import { estaIncompleto } from "@/lib/valores.mjs";
 import { SinAcceso } from "../sin-acceso";
 import { FormularioProducto } from "./formulario";
 
-export default async function Productos() {
+// El título sale enseguida; la sesión y los datos llegan dentro del Suspense.
+export default function Productos() {
+  return (
+    <>
+      <h1>Productos</h1>
+      <Suspense fallback={<p>Cargando…</p>}>
+        <Contenido />
+      </Suspense>
+    </>
+  );
+}
+
+async function Contenido() {
   const { supabase, autorizado } = await exigirSesion();
   if (!autorizado) return <SinAcceso />;
 
@@ -16,7 +29,6 @@ export default async function Productos() {
 
   return (
     <>
-      <h1>Productos</h1>
       <p>{data.length} productos, {data.filter(estaIncompleto).length} con datos incompletos.</p>
       <details className="tarjeta">
         <summary>Nuevo producto</summary>

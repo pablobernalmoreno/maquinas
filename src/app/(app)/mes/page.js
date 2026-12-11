@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { cuadricula, diasDelMes, esMes } from "@/lib/mes.mjs";
 import { exigirSesion } from "@/lib/supabase/server";
 import { hoyColombia } from "@/lib/valores.mjs";
@@ -24,7 +25,19 @@ async function leerEntregas(supabase, desde, hasta) {
   }
 }
 
-export default async function Mes({ searchParams }) {
+// El título sale enseguida; la sesión y los datos llegan dentro del Suspense.
+export default function Mes({ searchParams }) {
+  return (
+    <>
+      <h1>Mes completo</h1>
+      <Suspense fallback={<p>Cargando…</p>}>
+        <Contenido searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Contenido({ searchParams }) {
   const { supabase, autorizado } = await exigirSesion();
   if (!autorizado) return <SinAcceso />;
 
@@ -47,7 +60,6 @@ export default async function Mes({ searchParams }) {
 
   return (
     <>
-      <h1>Mes completo</h1>
       <form className="barra" action="/mes">
         <input type="month" name="mes" aria-label="Mes" defaultValue={mes} key={mes} required />
         <button className="secundario">Ver mes</button>

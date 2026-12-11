@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { exigirSesion } from "@/lib/supabase/server";
 import { resumir } from "@/lib/resumen.mjs";
 import { esFecha, hoyColombia } from "@/lib/valores.mjs";
@@ -68,7 +69,19 @@ function Tabla({ titulo, grupos }) {
   );
 }
 
-export default async function Resumen({ searchParams }) {
+// El título sale enseguida; la sesión y los datos llegan dentro del Suspense.
+export default function Resumen({ searchParams }) {
+  return (
+    <>
+      <h1>Resumen</h1>
+      <Suspense fallback={<p>Cargando…</p>}>
+        <Contenido searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Contenido({ searchParams }) {
   const { supabase, autorizado } = await exigirSesion();
   if (!autorizado) return <SinAcceso />;
 
@@ -88,7 +101,6 @@ export default async function Resumen({ searchParams }) {
 
   return (
     <>
-      <h1>Resumen</h1>
       <form className="barra" action="/resumen" key={`${desde}-${hasta}`}>
         <label>Desde <input type="date" name="desde" defaultValue={desde} required /></label>
         <label>Hasta <input type="date" name="hasta" defaultValue={hasta} required /></label>

@@ -1,9 +1,22 @@
+import { Suspense } from "react";
 import { exigirSesion } from "@/lib/supabase/server";
 import { esFecha, hoyColombia } from "@/lib/valores.mjs";
 import { Registro } from "./registro";
 import { SinAcceso } from "./sin-acceso";
 
-export default async function Pagina({ searchParams }) {
+// El título sale enseguida; la sesión y los datos llegan dentro del Suspense.
+export default function Pagina({ searchParams }) {
+  return (
+    <>
+      <h1>Registro diario</h1>
+      <Suspense fallback={<p>Cargando…</p>}>
+        <Contenido searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Contenido({ searchParams }) {
   const { supabase, autorizado } = await exigirSesion();
   if (!autorizado) return <SinAcceso />;
 
@@ -25,7 +38,6 @@ export default async function Pagina({ searchParams }) {
 
   return (
     <>
-      <h1>Registro diario</h1>
       <form className="barra" action="/">
         <input type="date" name="fecha" aria-label="Fecha" defaultValue={fecha} key={fecha} required />
         <button className="secundario">Ver fecha</button>
