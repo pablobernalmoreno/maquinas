@@ -26,6 +26,44 @@ test("formatos de renglón", () => {
   ]);
 });
 
+test("varios productos en una misma línea", () => {
+  const leer = (texto) => leerMensaje(texto).map((r) => [r.nombre, r.cajas]);
+  const linea = "Papas bunga 2 maduros 2 verdes 2 rosquitas 2 coca cola 400 2 Quatro 1";
+  const seis = [["Papas bunga", 2], ["maduros", 2], ["verdes", 2], ["rosquitas", 2], ["coca cola 400", 2], ["Quatro", 1]];
+  assert.deepEqual(leer(linea), seis);
+  assert.equal(leerMensaje(linea)[1].original, "maduros 2");
+  assert.deepEqual(
+    leer(`Pan hojaldre: 50\nPan agridulce: 50\nRollo: 10\nP. arequipe: 50\nP. guayaba: 50\nTorta gala: 20\n${linea}`),
+    [["Pan hojaldre", 50], ["Pan agridulce", 50], ["Rollo", 10], ["P. arequipe", 50], ["P. guayaba", 50], ["Torta gala", 20], ...seis],
+  );
+  const casos = {
+    "2 maduros 2 verdes 3 coca 400 1 quatro": [["maduros", 2], ["verdes", 2], ["coca 400", 3], ["quatro", 1]],
+    "tosti 0 mamut 2,5 doritos 3": [["tosti", 0], ["mamut", 2.5], ["doritos", 3]],
+    "maduros 2 verdes 2 rosquitas": [["maduros", 2], ["verdes", 2], ["rosquitas", null]],
+    "maduros: 2, verdes: 3": [["maduros", 2], ["verdes", 3]],
+    "doritos x2 mamut x3": [["doritos", 2], ["mamut", 3]],
+    "2 cajas de mamut 3 cajas de doritos": [["mamut", 2], ["doritos", 3]],
+    "doritos 2 cajas mamut 3 cajas": [["doritos", 2], ["mamut", 3]],
+    "doritos 2 1/2 mamut 3": [["doritos", 2.5], ["mamut", 3]],
+    "1 y medio doritos 2 mamut": [["doritos", 1.5], ["mamut", 2]],
+    // Un solo producto: igual que siempre.
+    "2 coca 400": [["coca 400", 2]],
+    "vive 100 x2": [["vive 100", 2]],
+    "1 y medio doritos": [["doritos", 1.5]],
+  };
+  for (const [texto, esperado] of Object.entries(casos)) assert.deepEqual(leer(texto), esperado, texto);
+});
+
+test("iniciales con punto", () => {
+  const lista = ["Pastel arequipe Jayapan", "Pastel guayaba Jayapan", "Papas Bunga", "Platanos maduros Bunga", "Platanos verdes Bunga", "Rosquitas Bunga"]
+    .map((nombre, i) => ({ id: i + 1, nombre }));
+  assert.equal(buscarProducto("P. arequipe", lista).seguro, 1);
+  assert.equal(buscarProducto("P. guayaba", lista).seguro, 2);
+  assert.deepEqual(buscarProducto("P. bunga", lista), { seguro: null, candidatos: [3, 4, 5] });
+  assert.equal(buscarProducto("P.", lista).seguro, null);
+  assert.equal(buscarProducto("P.", lista.slice(0, 1)).seguro, null);
+});
+
 test("qué falta en un renglón", () => {
   const revisar = (cajas, producto) => {
     const r = revisarRenglon({ cajas, producto });
