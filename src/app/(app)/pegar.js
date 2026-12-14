@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buscarProducto, leerMensaje, normalizar } from "@/lib/mensaje.mjs";
+import { buscarProducto, leerMensaje, normalizar, revisarRenglon } from "@/lib/mensaje.mjs";
 
 // Abreviaturas que el usuario ya resolvió, guardadas en este dispositivo.
 const CLAVE = "maq-abreviaturas";
@@ -20,14 +20,14 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
   const [renglones, setRenglones] = useState(null);
   const [aviso, setAviso] = useState("");
   const tarjeta = useRef(null);
-  const primerRenglon = useRef(null);
-  // Cambia en cada llenado con pendientes para volver a bajar al primero.
+  const avisoFaltan = useRef(null);
+  // Cambia en cada llenado con pendientes para volver a llevar la pantalla al aviso.
   const [faltan, setFaltan] = useState(0);
 
   useEffect(() => {
     if (!faltan) return;
     const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    primerRenglon.current?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
+    avisoFaltan.current?.scrollIntoView({ behavior: suave ? "smooth" : "auto", block: "start" });
   }, [faltan]);
 
   function leer() {
@@ -55,11 +55,13 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
     const totales = new Map();
     const pendientes = [];
     for (const r of renglones) {
-      const cajas = Number(String(r.cajas).replace(",", "."));
-      if (!r.producto || !(cajas > 0)) {
+      const { cajas, faltaCajas, faltaProducto } = revisarRenglon(r);
+      if (faltaCajas || faltaProducto) {
         pendientes.push(r);
         continue;
       }
+      // En 0 y sin producto no hay nada que llenar: se omite.
+      if (!r.producto) continue;
       totales.set(r.producto, (totales.get(r.producto) ?? 0) + cajas);
       if (r.elegido) abreviaturas[normalizar(r.nombre)] = r.producto;
     }
@@ -70,7 +72,7 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
     }
     onLlenar(persona, totales, pendientes.length);
     if (pendientes.length) {
-      // Se queda abierta y baja al primer pendiente; el registro no baja todavía.
+      // Se queda abierta y va al aviso, arriba del primer pendiente; el registro no baja todavía.
       setRenglones(pendientes);
       setFaltan((vez) => vez + 1);
       setAviso(`${totales.size} casillas llenas. Faltan ${pendientes.length} renglones por completar.`);
@@ -102,31 +104,36 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
         />
         <button type="button" onClick={leer} disabled={!mensaje.trim()}>Leer</button>
 
-        {renglones?.map((r, i) => (
-          <div className="renglon scroll-mt-20" key={i} ref={i === 0 ? primerRenglon : undefined}>
-            <span>{r.original}</span>
-            <input
-              className="cantidad"
-              inputMode="decimal"
-              aria-label={`Cajas de ${r.original}`}
-              value={r.cajas}
-              onChange={(e) => cambiar(i, { cajas: e.target.value })}
-            />
-            <select
-              aria-label={`Producto de ${r.original}`}
-              className={r.producto ? undefined : "dudoso"}
-              value={r.producto}
-              onChange={(e) => cambiar(i, { producto: Number(e.target.value) || "", elegido: true })}
-            >
-              <option value="">— Elige o se omite —</option>
-              {[...new Set([r.producto, ...r.candidatos, ...productos.map((p) => p.id)])]
-                .filter(Boolean)
-                .map((id) => <option key={id} value={id}>{productos.find((p) => p.id === id).nombre}</option>)}
-            </select>
-          </div>
-        ))}
+        {aviso && <p role="status" className="scroll-mt-20" ref={avisoFaltan}>{aviso}</p>}
+        {renglones?.map((r, i) => {
+          const { faltaCajas, faltaProducto } = revisarRenglon(r);
+          return (
+            <div className="renglon" key={i}>
+              <span>{r.original}</span>
+              <input
+                className={faltaCajas ? "cantidad dudoso" : "cantidad"}
+                aria-invalid={faltaCajas}
+                inputMode="decimal"
+                aria-label={`Cajas de ${r.original}`}
+                value={r.cajas}
+                onChange={(e) => cambiar(i, { cajas: e.target.value })}
+              />
+              <select
+                aria-label={`Producto de ${r.original}`}
+                className={faltaProducto ? "dudoso" : undefined}
+                aria-invalid={faltaProducto}
+                value={r.producto}
+                onChange={(e) => cambiar(i, { producto: Number(e.target.value) || "", elegido: true })}
+              >
+                <option value="">— Elige o se omite —</option>
+                {[...new Set([r.producto, ...r.candidatos, ...productos.map((p) => p.id)])]
+                  .filter(Boolean)
+                  .map((id) => <option key={id} value={id}>{productos.find((p) => p.id === id).nombre}</option>)}
+              </select>
+            </div>
+          );
+        })}
         {renglones && <button type="button" onClick={llenar}>Llenar casillas</button>}
-        {aviso && <p role="status">{aviso}</p>}
       </div>
     </details>
   );

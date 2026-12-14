@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buscarProducto, leerMensaje } from "../src/lib/mensaje.mjs";
+import { buscarProducto, leerMensaje, revisarRenglon } from "../src/lib/mensaje.mjs";
 
 const productos = [
   "Coca-cola original 400 ml",
@@ -24,6 +24,21 @@ test("formatos de renglón", () => {
     ["coca 400", null],
     ["buenos días", null],
   ]);
+});
+
+test("qué falta en un renglón", () => {
+  const revisar = (cajas, producto) => {
+    const r = revisarRenglon({ cajas, producto });
+    return [r.cajas, r.faltaCajas, r.faltaProducto];
+  };
+  // 0 es una respuesta válida, con o sin producto.
+  assert.deepEqual(revisar(0, 3), [0, false, false]);
+  assert.deepEqual(revisar("0", ""), [0, false, false]);
+  assert.deepEqual(revisar("2,5", 3), [2.5, false, false]);
+  assert.deepEqual(revisar(3, ""), [3, false, true]);
+  // Vacío no es 0.
+  for (const malo of ["", " ", "-1", "dos"]) assert.deepEqual(revisar(malo, 3), [null, true, false]);
+  assert.deepEqual(revisar("", ""), [null, true, true]);
 });
 
 test("búsqueda de productos", () => {

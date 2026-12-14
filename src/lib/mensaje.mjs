@@ -1,4 +1,6 @@
-// Lee un mensaje de WhatsApp con cajas por producto. Sin dependencias para probarlo con node --test.
+// Lee un mensaje de WhatsApp con cajas por producto. Sin dependencias externas para probarlo con node --test.
+
+import { leerNumero } from "./valores.mjs";
 
 const IGNORADAS = new Set(["de", "del", "la", "el", "caja", "cj", "cja", "ml", "x", "y"]);
 
@@ -55,6 +57,21 @@ export function leerMensaje(mensaje) {
       if (m && valor(m[2]) < 100) return { original, nombre: m[1].trim(), cajas: valor(m[2]) };
       return { original, nombre: original, cajas: null };
     });
+}
+
+/**
+ * Revisa un renglón: cajas es el número (null si falta o no es válido);
+ * faltaCajas y faltaProducto dicen qué completar.
+ * 0 es válido ("no se sacó nada"), así que un renglón en 0 no necesita producto.
+ */
+export function revisarRenglon({ cajas: texto, producto }) {
+  let cajas = null;
+  try {
+    cajas = leerNumero(texto);
+  } catch {
+    // No es un número válido: se pide igual que si estuviera vacío.
+  }
+  return { cajas, faltaCajas: cajas === null, faltaProducto: !producto && cajas !== 0 };
 }
 
 // Distancia de edición de máximo 1 (una letra de más, de menos o cambiada).
