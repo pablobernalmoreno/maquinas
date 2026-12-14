@@ -7,8 +7,8 @@ Registro diario de las cajas que se llevan Jarol y Victor.
 Crea `.env.local`:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://<proyecto>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_URL=https://<proyecto>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
 En un hosting hay que definir las mismas variables.

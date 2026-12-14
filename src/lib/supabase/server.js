@@ -8,8 +8,8 @@ export async function crearCliente() {
   // Supabase lee la hora al cargar la sesión: eso solo puede ocurrir durante una petición.
   await io();
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll: () => almacen.getAll(),
