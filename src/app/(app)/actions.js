@@ -101,7 +101,7 @@ export async function guardarPersona(_estado, formData) {
     : supabase.from("maq_personas").insert(persona);
   const { error } = await consulta;
   if (error) {
-    return { error: error.code === "23505" ? "Ya existe una persona con ese nombre." : "No se pudo guardar la persona." };
+    return { error: error.code === "23505" ? "Ya existe un empleado con ese nombre." : "No se pudo guardar el empleado." };
   }
 
   for (const ruta of ["/", "/mes", "/resumen", "/personas"]) revalidatePath(ruta);

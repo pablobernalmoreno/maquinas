@@ -7,7 +7,7 @@ const ENLACES = [
   ["/", "Registro"],
   ["/mes", "Mes"],
   ["/productos", "Productos"],
-  ["/personas", "Personas"],
+  ["/personas", "Empleados"],
   ["/resumen", "Resumen"],
 ];
 

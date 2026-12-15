@@ -40,7 +40,7 @@ export function Registro({ fecha, personas, productos, cantidades }) {
         <PegarMensaje personas={activas} productos={productos} onLlenar={llenar} />
       ) : (
         <p>
-          No hay personas activas. Agrégalas o reactívalas en <Link href="/personas">Personas</Link>.
+          No hay empleados activos. Agrégalos o reactívalos en <Link href="/personas">Empleados</Link>.
         </p>
       )}
       <input

@@ -95,7 +95,7 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
       <summary>Lectura automática, escribe el mensaje</summary>
       <div className="columna">
         <label className="barra">
-          Persona
+          Empleado
           <select value={persona} onChange={(e) => setPersona(Number(e.target.value))}>
             {personas.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
           </select>

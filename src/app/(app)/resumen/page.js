@@ -125,7 +125,7 @@ async function Contenido({ searchParams }) {
             ))}
         </section>
       )}
-      <Tabla titulo="Por persona" grupos={[...resumen.personas, resumen.total]} />
+      <Tabla titulo="Por empleado" grupos={[...resumen.personas, resumen.total]} />
       <Tabla titulo="Por producto" grupos={resumen.productos} />
     </>
   );

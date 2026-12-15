@@ -7,7 +7,7 @@ import { FormularioPersona } from "./formulario";
 export default function Personas() {
   return (
     <>
-      <h1>Personas</h1>
+      <h1>Empleados</h1>
       <Suspense fallback={<p>Cargando…</p>}>
         <Contenido />
       </Suspense>
@@ -24,9 +24,9 @@ async function Contenido() {
 
   return (
     <>
-      <p>{data.filter((p) => p.activo).length} activas de {data.length} personas.</p>
+      <p>{data.filter((p) => p.activo).length} activos de {data.length} empleados.</p>
       <details className="tarjeta">
-        <summary>Nueva persona</summary>
+        <summary>Nuevo empleado</summary>
         {/* La clave vacía el formulario después de crear. */}
         <FormularioPersona key={data.length} />
       </details>
@@ -34,7 +34,7 @@ async function Contenido() {
         <details key={persona.id} className="tarjeta">
           <summary>
             {persona.nombre}
-            {!persona.activo && <span className="marca">Inactiva</span>}
+            {!persona.activo && <span className="marca">Inactivo</span>}
           </summary>
           <FormularioPersona persona={persona} />
         </details>

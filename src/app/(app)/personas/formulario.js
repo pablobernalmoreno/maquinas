@@ -45,7 +45,7 @@ export function FormularioPersona({ persona }) {
       </label>
       {persona && (
         <label className="barra">
-          <input type="checkbox" name="activo" defaultChecked={persona.activo} /> Activa
+          <input type="checkbox" name="activo" defaultChecked={persona.activo} /> Activo
         </label>
       )}
       <div className="barra">
@@ -58,7 +58,7 @@ export function FormularioPersona({ persona }) {
           <h2 id={`desactivar-${persona.id}`}>¿Desactivar a {nombre}?</h2>
           <p>
             Dejará de aparecer en el registro del día y en la lectura de mensajes. Sus entregas se conservan y puedes
-            reactivarla cuando quieras.
+            reactivarlo cuando quieras.
           </p>
           <div className="flex justify-end gap-2">
             <button type="button" className="secundario" onClick={() => dialogo.current.close()} autoFocus>
