@@ -85,3 +85,25 @@ export async function guardarProducto(_estado, formData) {
   revalidatePath("/resumen");
   return { ok: "Guardado." };
 }
+
+export async function guardarPersona(_estado, formData) {
+  const { supabase, autorizado } = await exigirSesion();
+  if (!autorizado) return { error: "Tu cuenta no está autorizada." };
+
+  const nombre = String(formData.get("nombre") ?? "").trim();
+  if (!nombre) return { error: "El nombre es obligatorio." };
+
+  const persona = { nombre };
+  const id = Number(formData.get("id"));
+  if (id) persona.activo = formData.get("activo") === "on";
+  const consulta = id
+    ? supabase.from("maq_personas").update(persona).eq("id", id)
+    : supabase.from("maq_personas").insert(persona);
+  const { error } = await consulta;
+  if (error) {
+    return { error: error.code === "23505" ? "Ya existe una persona con ese nombre." : "No se pudo guardar la persona." };
+  }
+
+  for (const ruta of ["/", "/mes", "/resumen", "/personas"]) revalidatePath(ruta);
+  return { ok: "Guardado." };
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { guardarDia } from "./actions";
 import { PegarMensaje } from "./pegar";
@@ -12,6 +13,7 @@ export function Registro({ fecha, personas, productos, cantidades }) {
   const formulario = useRef(null);
   // Aviso del último llenado sin pendientes; `vez` cambia en cada llenado para volver a bajar.
   const [llenado, setLlenado] = useState(null);
+  const activas = personas.filter((p) => p.activo);
 
   // Reemplaza la cantidad de las casillas leídas; nada se guarda hasta tocar Guardar.
   function llenar(persona, totales, pendientes) {
@@ -33,7 +35,14 @@ export function Registro({ fecha, personas, productos, cantidades }) {
 
   return (
     <>
-      <PegarMensaje personas={personas} productos={productos} onLlenar={llenar} />
+      {/* Solo las personas activas reciben cajas desde un mensaje. */}
+      {activas.length ? (
+        <PegarMensaje personas={activas} productos={productos} onLlenar={llenar} />
+      ) : (
+        <p>
+          No hay personas activas. Agrégalas o reactívalas en <Link href="/personas">Personas</Link>.
+        </p>
+      )}
       <input
         type="search"
         placeholder="Buscar producto"

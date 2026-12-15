@@ -92,7 +92,7 @@ async function Contenido({ searchParams }) {
 
   const [filas, personas, productos] = await Promise.all([
     leerEntregas(supabase, desde, hasta),
-    supabase.from("maq_personas").select("id, nombre").order("nombre"),
+    supabase.from("maq_personas").select("id, nombre, activo").order("nombre"),
     supabase.from("maq_productos").select("id, nombre, precio_venta, costo_unitario, unidades_por_caja, activo"),
   ]);
   const error = personas.error ?? productos.error;

@@ -13,9 +13,15 @@ function sumar(total, fila) {
   }
 }
 
-/** Agrupa filas de maq_entregas_detalle por persona, por producto y en total. */
+/**
+ * Agrupa filas de maq_entregas_detalle por persona, por producto y en total.
+ * Por persona salen las activas y las inactivas con filas en el periodo; el total incluye a todas.
+ */
 export function resumir(filas, personas, productos) {
-  const porPersona = new Map(personas.map((p) => [p.id, vacio(p.nombre)]));
+  const conFilas = new Set(filas.map((f) => f.persona_id));
+  const porPersona = new Map(
+    personas.filter((p) => p.activo || conFilas.has(p.id)).map((p) => [p.id, vacio(p.nombre)]),
+  );
   const nombres = new Map(productos.map((p) => [p.id, p.nombre]));
   const porProducto = new Map();
   const total = vacio("Total");

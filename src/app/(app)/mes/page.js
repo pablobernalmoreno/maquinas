@@ -47,7 +47,7 @@ async function Contenido({ searchParams }) {
 
   const [entregas, personas, productos] = await Promise.all([
     leerEntregas(supabase, dias[0], dias.at(-1)),
-    supabase.from("maq_personas").select("id, nombre").order("nombre"),
+    supabase.from("maq_personas").select("id, nombre, activo").order("nombre"),
     supabase.from("maq_productos").select("id, nombre, activo").order("nombre"),
   ]);
   const error = personas.error ?? productos.error;
@@ -56,6 +56,9 @@ async function Contenido({ searchParams }) {
   const { celdas, porProducto, porDia } = cuadricula(entregas);
   const conCantidad = new Set(entregas.map((e) => e.producto_id));
   const visibles = productos.data.filter((p) => p.activo || conCantidad.has(p.id));
+  // Una persona inactiva solo aparece en los meses en que tiene cajas.
+  const conCajas = new Set(entregas.map((e) => e.persona_id));
+  const gente = personas.data.filter((p) => p.activo || conCajas.has(p.id));
   const totalPersona = (id) => dias.reduce((suma, dia) => suma + (porDia.get(`${dia}-${id}`) ?? 0), 0);
 
   return (
@@ -71,16 +74,16 @@ async function Contenido({ searchParams }) {
             <tr>
               <th rowSpan={2}>Producto</th>
               {dias.map((dia) => (
-                <th key={dia} colSpan={personas.data.length} className="dia">
+                <th key={dia} colSpan={gente.length} className="dia">
                   <Link href={`/?fecha=${dia}`} prefetch={false}>{Number(dia.slice(8))}</Link>
                 </th>
               ))}
-              <th colSpan={personas.data.length} className="dia">Total</th>
+              <th colSpan={gente.length} className="dia">Total</th>
             </tr>
             <tr>
               {[...dias, "total"].flatMap((dia) =>
-                personas.data.map((persona) => (
-                  <th key={`${dia}-${persona.id}`} title={persona.nombre}>{persona.nombre[0]}</th>
+                gente.map((persona) => (
+                  <th key={`${dia}-${persona.id}`}>{persona.nombre}</th>
                 )),
               )}
             </tr>
@@ -90,11 +93,11 @@ async function Contenido({ searchParams }) {
               <tr key={producto.id}>
                 <th scope="row">{producto.nombre}</th>
                 {dias.flatMap((dia) =>
-                  personas.data.map((persona) => (
+                  gente.map((persona) => (
                     <td key={`${dia}-${persona.id}`}>{ver(celdas.get(`${dia}-${persona.id}-${producto.id}`))}</td>
                   )),
                 )}
-                {personas.data.map((persona) => (
+                {gente.map((persona) => (
                   <td key={persona.id}><strong>{ver(porProducto.get(`${producto.id}-${persona.id}`))}</strong></td>
                 ))}
               </tr>
@@ -104,11 +107,11 @@ async function Contenido({ searchParams }) {
             <tr>
               <th scope="row">Total</th>
               {dias.flatMap((dia) =>
-                personas.data.map((persona) => (
+                gente.map((persona) => (
                   <td key={`${dia}-${persona.id}`}>{ver(porDia.get(`${dia}-${persona.id}`))}</td>
                 )),
               )}
-              {personas.data.map((persona) => (
+              {gente.map((persona) => (
                 <td key={persona.id}><strong>{ver(totalPersona(persona.id))}</strong></td>
               ))}
             </tr>

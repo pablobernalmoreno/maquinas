@@ -24,7 +24,7 @@ async function Contenido({ searchParams }) {
   const fecha = esFecha(pedida) ? pedida : hoyColombia();
 
   const [personas, productos, entregas] = await Promise.all([
-    supabase.from("maq_personas").select("id, nombre").order("nombre"),
+    supabase.from("maq_personas").select("id, nombre, activo").order("nombre"),
     supabase.from("maq_productos").select("id, nombre, activo").order("nombre"),
     supabase.from("maq_entregas").select("persona_id, producto_id, cajas").eq("fecha", fecha),
   ]);
@@ -35,6 +35,8 @@ async function Contenido({ searchParams }) {
     entregas.data.map((e) => [`${e.persona_id}-${e.producto_id}`, Number(e.cajas)]),
   );
   const conCantidad = new Set(entregas.data.map((e) => e.producto_id));
+  // Una persona inactiva solo aparece en los días en que tiene cajas, para poder corregirlas.
+  const conCajas = new Set(entregas.data.map((e) => e.persona_id));
 
   return (
     <>
@@ -46,7 +48,7 @@ async function Contenido({ searchParams }) {
       <Registro
         key={fecha}
         fecha={fecha}
-        personas={personas.data}
+        personas={personas.data.filter((p) => p.activo || conCajas.has(p.id))}
         productos={productos.data.filter((p) => p.activo || conCantidad.has(p.id))}
         cantidades={cantidades}
       />

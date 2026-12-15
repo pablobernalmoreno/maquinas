@@ -22,7 +22,7 @@ test("producto incompleto", () => {
   assert.ok(estaIncompleto({ precio_venta: 1, costo_unitario: null, unidades_por_caja: 1 }));
 });
 
-const personas = [{ id: 1, nombre: "Jarol" }, { id: 2, nombre: "Victor" }];
+const personas = [{ id: 1, nombre: "Jarol", activo: true }, { id: 2, nombre: "Victor", activo: true }];
 const productos = [{ id: 1, nombre: "Coca-cola" }, { id: 2, nombre: "Cheetos" }];
 
 test("resumen: totales", () => {
@@ -44,4 +44,17 @@ test("resumen: dato faltante marca el total", () => {
 
 test("resumen: sin registros", () => {
   assert.equal(resumir([], personas, productos).total.venta, 0);
+});
+
+test("resumen: persona inactiva", () => {
+  const conVictorInactivo = [personas[0], { ...personas[1], activo: false }];
+  const fila = { producto_id: 1, cajas: 2, unidades: 24, venta: 1000, costo: 500, ganancia: 500 };
+  // Sin cajas en el periodo no aparece; Jarol, activo y sin cajas, sí.
+  const sinCajas = resumir([{ ...fila, persona_id: 1 }], conVictorInactivo, productos);
+  assert.deepEqual(sinCajas.personas.map((p) => p.nombre), ["Jarol"]);
+  assert.deepEqual(resumir([], conVictorInactivo, productos).personas.map((p) => [p.nombre, p.cajas]), [["Jarol", 0]]);
+  // Con cajas aparece, y el total las cuenta.
+  const conCajas = resumir([{ ...fila, persona_id: 2 }], conVictorInactivo, productos);
+  assert.deepEqual(conCajas.personas.map((p) => [p.nombre, p.cajas]), [["Jarol", 0], ["Victor", 2]]);
+  assert.equal(conCajas.total.cajas, 2);
 });
