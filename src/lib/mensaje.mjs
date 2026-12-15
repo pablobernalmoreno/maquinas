@@ -33,6 +33,11 @@ const EN_CIFRAS = new RegExp(
   "gi",
 );
 
+// "1chocobarras" es "1 chocobarras": se separa un número de 1 o 2 cifras pegado a una palabra,
+// salvo que la palabra sea una unidad ("2L", "1.5lt"), que es parte del nombre.
+const PEGADA = /(?<![\p{L}\d.,])(\d{1,2})(?=\p{L})(?!(?:ml|l|lt|lts|g|gr|grs|kg|oz|cc)(?!\p{L}))/giu;
+const separarPegada = (linea) => linea.replace(PEGADA, "$1 ");
+
 const limpiar = (renglon) => renglon.replace(/^[\s*•·>,/\-–]+|[\s*_.]+$/g, "");
 
 /** Separa "maduros 2 verdes 3" o "2 maduros 3 verdes" en un texto por producto. */
@@ -67,6 +72,7 @@ export function leerMensaje(mensaje) {
         .replace(/^\s*\[[^\]]*\d:\d\d[^\]]*\]\s*[^:]*:\s*/, "")
         .replace(/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},? [^-]*- [^:]*:\s*/, ""),
     )
+    .map(separarPegada)
     .flatMap((linea) => linea.split(/;|,\s+(?=\d)/))
     .map(limpiar)
     .filter(Boolean)
@@ -94,6 +100,22 @@ export function revisarRenglon({ cajas: texto, producto }) {
     // No es un número válido: se pide igual que si estuviera vacío.
   }
   return { cajas, faltaCajas: cajas === null, faltaProducto: !producto && cajas !== 0 };
+}
+
+/**
+ * Índices de los renglones cuyo producto se repite más abajo: solo cuenta el último ("cascada").
+ * Un renglón sin producto no reemplaza ni es reemplazado.
+ */
+export function reemplazados(renglones) {
+  const vistos = new Set();
+  const indices = new Set();
+  for (let i = renglones.length - 1; i >= 0; i--) {
+    const { producto } = renglones[i];
+    if (!producto) continue;
+    if (vistos.has(producto)) indices.add(i);
+    else vistos.add(producto);
+  }
+  return indices;
 }
 
 // Distancia de edición de máximo 1 (una letra de más, de menos o cambiada).

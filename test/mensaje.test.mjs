@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buscarProducto, leerMensaje, revisarRenglon } from "../src/lib/mensaje.mjs";
+import { buscarProducto, leerMensaje, reemplazados, revisarRenglon } from "../src/lib/mensaje.mjs";
 
 const productos = [
   "Coca-cola original 400 ml",
@@ -86,4 +86,35 @@ test("búsqueda de productos", () => {
   // Con dos opciones posibles no se adivina.
   assert.deepEqual(buscarProducto("coca 400", productos), { seguro: null, candidatos: [1, 2] });
   assert.equal(buscarProducto("buenos días", productos).seguro, null);
+});
+
+test("productos repetidos: solo cuenta el último", () => {
+  const indices = (lista) => [...reemplazados(lista.map((producto) => ({ producto })))].sort();
+  // Quatro 1 -> Quatro 2
+  assert.deepEqual(indices([7, 3, 7]), [0]);
+  // Tres repetidos: solo el último queda fuera.
+  assert.deepEqual(indices([7, 7, 2, 7]), [0, 1]);
+  // Sin producto no reemplaza ni es reemplazado.
+  assert.deepEqual(indices(["", 7, "", 7, ""]), [1]);
+  // Productos distintos.
+  assert.deepEqual(indices([1, 2, 3]), []);
+});
+
+test("cantidad pegada al nombre", () => {
+  const leer = (texto) => leerMensaje(texto).map((r) => [r.nombre, r.cajas]);
+  assert.deepEqual(leer("rosquitas 2 Chao 1chocobarras 2 jumbo dots 1"), [
+    ["rosquitas", 2],
+    ["Chao", 1],
+    ["chocobarras", 2],
+    ["jumbo dots", 1],
+  ]);
+  assert.deepEqual(leer("2chocobarras 3 doritos"), [
+    ["chocobarras", 2],
+    ["doritos", 3],
+  ]);
+  assert.deepEqual(leer("coca cola 2L 3 doritos 2"), [
+    ["coca cola 2L", 3],
+    ["doritos", 2],
+  ]);
+  assert.deepEqual(leer("coca 400ml 2"), [["coca 400ml", 2]]);
 });

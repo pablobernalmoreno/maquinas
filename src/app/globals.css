@@ -84,6 +84,8 @@
   .renglon { @apply grid grid-cols-[1fr_auto] items-center gap-2 border-b border-borde pb-3; }
   .renglon select { @apply col-span-full min-w-0; }
   .dudoso { @apply border-error; }
+  .reemplazado > span { @apply text-tenue; }
+  .nota { @apply block text-xs; }
 
   /* Cuadrícula mensual: encabezado y columna de productos quedan fijos al desplazar. */
   main:has(.cuadricula) { @apply max-w-none; }

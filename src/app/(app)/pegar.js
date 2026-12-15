@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buscarProducto, leerMensaje, normalizar, revisarRenglon } from "@/lib/mensaje.mjs";
+import { buscarProducto, leerMensaje, normalizar, reemplazados, revisarRenglon } from "@/lib/mensaje.mjs";
 
 // Abreviaturas que el usuario ya resolvió, guardadas en este dispositivo.
 const CLAVE = "maq-abreviaturas";
@@ -50,11 +50,16 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
   const cambiar = (indice, cambio) =>
     setRenglones(renglones.map((r, i) => (i === indice ? { ...r, ...cambio } : r)));
 
+  // Renglones cuyo producto se repite más abajo: se tachan y no se llenan.
+  const fuera = reemplazados(renglones ?? []);
+
   function llenar() {
     const abreviaturas = leerAbreviaturas();
     const totales = new Map();
     const pendientes = [];
-    for (const r of renglones) {
+    // Si un producto se repite, solo cuenta el último renglón, aunque esté incompleto.
+    for (const [i, r] of renglones.entries()) {
+      if (fuera.has(i)) continue;
       const { cajas, faltaCajas, faltaProducto } = revisarRenglon(r);
       if (faltaCajas || faltaProducto) {
         pendientes.push(r);
@@ -62,7 +67,7 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
       }
       // En 0 y sin producto no hay nada que llenar: se omite.
       if (!r.producto) continue;
-      totales.set(r.producto, (totales.get(r.producto) ?? 0) + cajas);
+      totales.set(r.producto, cajas);
       if (r.elegido) abreviaturas[normalizar(r.nombre)] = r.producto;
     }
     try {
@@ -106,10 +111,18 @@ export function PegarMensaje({ personas, productos, onLlenar }) {
 
         {aviso && <p role="status" className="scroll-mt-20" ref={avisoFaltan}>{aviso}</p>}
         {renglones?.map((r, i) => {
-          const { faltaCajas, faltaProducto } = revisarRenglon(r);
+          const reemplazado = fuera.has(i);
+          // Un renglón reemplazado no se llena, así que no se marca lo que le falta.
+          const { faltaCajas, faltaProducto } = reemplazado ? {} : revisarRenglon(r);
           return (
-            <div className="renglon" key={i}>
-              <span>{r.original}</span>
+            <div className={reemplazado ? "renglon reemplazado" : "renglon"} key={i}>
+              {reemplazado ? (
+                <span>
+                  <s>{r.original}</s> <small className="nota">reemplazado por un renglón de abajo</small>
+                </span>
+              ) : (
+                <span>{r.original}</span>
+              )}
               <input
                 className={faltaCajas ? "cantidad dudoso" : "cantidad"}
                 aria-invalid={faltaCajas}
