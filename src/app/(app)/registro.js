@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { guardarDia } from "./actions";
-import { PegarMensaje } from "./pegar";
+import { FueraDeCatalogo, PegarMensaje } from "./pegar";
 import { useFormulario } from "./usar-formulario";
 
 export function Registro({ fecha, personas, productos, cantidades }) {
@@ -16,14 +16,14 @@ export function Registro({ fecha, personas, productos, cantidades }) {
   const activas = personas.filter((p) => p.activo);
 
   // Reemplaza la cantidad de las casillas leídas; nada se guarda hasta tocar Guardar.
-  function llenar(persona, totales, pendientes) {
+  function llenar(persona, totales, pendientes, fueraDeCatalogo) {
     for (const [producto, cajas] of totales) {
       formulario.current.elements[`c-${persona}-${producto}`].value = cajas;
     }
     if (pendientes) return;
     // Sin búsqueda para que ninguna fila llenada quede escondida.
     setBusqueda("");
-    setLlenado((anterior) => ({ casillas: totales.size, vez: (anterior?.vez ?? 0) + 1 }));
+    setLlenado((anterior) => ({ casillas: totales.size, fueraDeCatalogo, vez: (anterior?.vez ?? 0) + 1 }));
   }
 
   // Baja a la tabla después de que se muestran las filas y el aviso.
@@ -37,7 +37,7 @@ export function Registro({ fecha, personas, productos, cantidades }) {
     <>
       {/* Solo las personas activas reciben cajas desde un mensaje. */}
       {activas.length ? (
-        <PegarMensaje personas={activas} productos={productos} onLlenar={llenar} />
+        <PegarMensaje fecha={fecha} personas={activas} productos={productos} onLlenar={llenar} />
       ) : (
         <p>
           No hay empleados activos. Agrégalos o reactívalos en <Link href="/personas">Empleados</Link>.
@@ -55,6 +55,7 @@ export function Registro({ fecha, personas, productos, cantidades }) {
         {llenado && (
           <p role="status" className="mb-3">
             {llenado.casillas} casillas llenas. Revísalas y toca Guardar.
+            <FueraDeCatalogo renglones={llenado.fueraDeCatalogo} />
           </p>
         )}
         <table>

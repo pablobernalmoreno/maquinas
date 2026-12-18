@@ -62,17 +62,77 @@ function valor(texto) {
   return letra >= 0 ? letra + 1 : Number(t.replace(",", "."));
 }
 
-/** Separa el mensaje en renglones { original, nombre, cajas }. cajas es null si no se entiende. */
-export function leerMensaje(mensaje) {
+const MESES = [
+  ["ene", "enero"], ["feb", "febrero"], ["mar", "marzo"], ["abr", "abril"], ["may", "mayo"], ["jun", "junio"],
+  ["jul", "julio"], ["ago", "agosto"], ["sep", "sept", "set", "septiembre", "setiembre"], ["oct", "octubre"],
+  ["nov", "noviembre"], ["dic", "diciembre"],
+];
+const EN_CIFRAS_FECHA = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{2}|\d{4})$/;
+const EN_LETRAS_FECHA = /^(\d{1,2})\s+(?:de\s+)?([a-z]+)\.?(?:,?\s+(?:del?\s+)?(\d{4}))?$/;
+
+const dosCifras = (n) => String(n).padStart(2, "0");
+const enUTC = (texto) => Date.parse(`${texto}T00:00:00Z`);
+
+/** "YYYY-MM-DD" si la fecha existe, o null ("31-02-2026"). */
+function armarFecha(anio, mes, dia) {
+  const d = new Date(Date.UTC(anio, mes - 1, dia));
+  if (d.getUTCFullYear() !== anio || d.getUTCMonth() !== mes - 1 || d.getUTCDate() !== dia) return null;
+  return `${anio}-${dosCifras(mes)}-${dosCifras(dia)}`;
+}
+
+/**
+ * Fecha de una línea que es solo una fecha ("18-12-2026", "18/12/26", "jueves 18 de diciembre"), como "YYYY-MM-DD".
+ * Sin año en cifras no es fecha: "1/2" es media caja. Con el mes en letras y sin año,
+ * se toma el año que deja la fecha más cerca de referencia ("YYYY-MM-DD"; hoy si no se da).
+ */
+export function leerFecha(linea, referencia) {
+  const texto = limpiar(String(linea))
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/^fecha\s*:?\s*/, "")
+    .replace(/^(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo),?\s+/, "");
+
+  let m = EN_CIFRAS_FECHA.exec(texto);
+  if (m) {
+    const anio = Number(m[4].length === 2 ? `20${m[4]}` : m[4]);
+    return armarFecha(anio, Number(m[3]), Number(m[1]));
+  }
+  m = EN_LETRAS_FECHA.exec(texto);
+  if (!m) return null;
+  const mes = MESES.findIndex((nombres) => nombres.includes(m[2])) + 1;
+  if (!mes) return null;
+  const dia = Number(m[1]);
+  if (m[3]) return armarFecha(Number(m[3]), mes, dia);
+
+  const ref = referencia && !Number.isNaN(enUTC(referencia)) ? enUTC(referencia) : Date.now();
+  const anioRef = new Date(ref).getUTCFullYear();
+  const posibles = [anioRef - 1, anioRef, anioRef + 1].map((a) => armarFecha(a, mes, dia)).filter(Boolean);
+  if (!posibles.length) return null;
+  return posibles.reduce((mejor, f) => (Math.abs(enUTC(f) - ref) < Math.abs(enUTC(mejor) - ref) ? f : mejor));
+}
+
+/** Líneas del mensaje sin los encabezados que WhatsApp añade al copiar o exportar, con las cantidades pegadas separadas. */
+function lineas(mensaje) {
   return String(mensaje)
     .split(/\r?\n/)
-    // Primero se quitan los encabezados que WhatsApp añade al copiar o exportar: llevan comas.
     .map((linea) =>
       linea
         .replace(/^\s*\[[^\]]*\d:\d\d[^\]]*\]\s*[^:]*:\s*/, "")
         .replace(/^\s*\d{1,2}\/\d{1,2}\/\d{2,4},? [^-]*- [^:]*:\s*/, ""),
     )
-    .map(separarPegada)
+    .map(separarPegada);
+}
+
+/** Fechas distintas que trae el mensaje, en orden de aparición, como "YYYY-MM-DD". */
+export function fechasDelMensaje(mensaje, referencia) {
+  return [...new Set(lineas(mensaje).map((linea) => leerFecha(linea, referencia)).filter(Boolean))];
+}
+
+/** Separa el mensaje en renglones { original, nombre, cajas }. cajas es null si no se entiende. Las fechas no dan renglón. */
+export function leerMensaje(mensaje) {
+  return lineas(mensaje)
+    .filter((linea) => !leerFecha(linea))
     .flatMap((linea) => linea.split(/;|,\s+(?=\d)/))
     .map(limpiar)
     .filter(Boolean)
@@ -91,15 +151,16 @@ export function leerMensaje(mensaje) {
  * Revisa un renglón: cajas es el número (null si falta o no es válido);
  * faltaCajas y faltaProducto dicen qué completar.
  * 0 es válido ("no se sacó nada"), así que un renglón en 0 no necesita producto.
+ * Un renglón sinParecido (nada del catálogo se le parece) tampoco: se omite si no se le elige uno.
  */
-export function revisarRenglon({ cajas: texto, producto }) {
+export function revisarRenglon({ cajas: texto, producto, sinParecido = false }) {
   let cajas = null;
   try {
     cajas = leerNumero(texto);
   } catch {
     // No es un número válido: se pide igual que si estuviera vacío.
   }
-  return { cajas, faltaCajas: cajas === null, faltaProducto: !producto && cajas !== 0 };
+  return { cajas, faltaCajas: cajas === null, faltaProducto: !producto && cajas !== 0 && !sinParecido };
 }
 
 /**

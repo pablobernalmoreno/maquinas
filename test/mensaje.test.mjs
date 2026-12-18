@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buscarProducto, leerMensaje, reemplazados, revisarRenglon } from "../src/lib/mensaje.mjs";
+import { buscarProducto, fechasDelMensaje, leerFecha, leerMensaje, reemplazados, revisarRenglon } from "../src/lib/mensaje.mjs";
 
 const productos = [
   "Coca-cola original 400 ml",
@@ -117,4 +117,54 @@ test("cantidad pegada al nombre", () => {
     ["doritos", 2],
   ]);
   assert.deepEqual(leer("coca 400ml 2"), [["coca 400ml", 2]]);
+});
+
+test("fechas en una línea", () => {
+  const ref = "2026-12-18";
+  const casos = {
+    "18-12-2026": "2026-12-18",
+    "18/12/26": "2026-12-18",
+    "18.12.2026": "2026-12-18",
+    "18 dic": "2026-12-18",
+    "18 dic.": "2026-12-18",
+    "18 de diciembre": "2026-12-18",
+    "18 de diciembre de 2026": "2026-12-18",
+    "Fecha: 18-12-2026": "2026-12-18",
+    "Jueves 18 de Diciembre": "2026-12-18",
+    "*18-12-2026*": "2026-12-18",
+  };
+  for (const [linea, fecha] of Object.entries(casos)) assert.equal(leerFecha(linea, ref), fecha, linea);
+  for (const linea of ["18/12", "1/2", "1/2 mamut", "31-02-2026", "18 docenas", "Rollo: 10", "coca 400", "40 dic"]) {
+    assert.equal(leerFecha(linea, ref), null, linea);
+  }
+  // Sin año, el año que deja la fecha más cerca del día abierto.
+  assert.equal(leerFecha("31 dic", "2027-01-02"), "2026-12-31");
+  assert.equal(leerFecha("2 ene", "2026-12-30"), "2027-01-02");
+});
+
+test("las fechas del mensaje no dan renglón", () => {
+  const mensaje = "18-12-2026\n\nPan hojaldre: 50\nRollo: 10\n18-12-2026\n\n1/2 mamut\nGaseosa Pool: 9";
+  assert.deepEqual(
+    leerMensaje(mensaje).map((r) => [r.nombre, r.cajas]),
+    [["Pan hojaldre", 50], ["Rollo", 10], ["mamut", 0.5], ["Gaseosa Pool", 9]],
+  );
+  assert.deepEqual(fechasDelMensaje(mensaje, "2026-12-17"), ["2026-12-18"]);
+  assert.deepEqual(fechasDelMensaje("17-12-2026\ndoritos 2\n16-12-2026\n17-12-2026", "2026-12-18"), ["2026-12-17", "2026-12-16"]);
+  assert.deepEqual(fechasDelMensaje("doritos 2", "2026-12-18"), []);
+  // "18/12" sin año se lee como cualquier otra línea.
+  assert.equal(leerMensaje("18/12").length, 1);
+});
+
+test("renglón sin parecido en el catálogo", () => {
+  assert.deepEqual(revisarRenglon({ cajas: "2", producto: "", sinParecido: true }), {
+    cajas: 2,
+    faltaCajas: false,
+    faltaProducto: false,
+  });
+  assert.equal(revisarRenglon({ cajas: "2", producto: "", sinParecido: false }).faltaProducto, true);
+  assert.deepEqual(revisarRenglon({ cajas: "", producto: "", sinParecido: true }), {
+    cajas: null,
+    faltaCajas: true,
+    faltaProducto: false,
+  });
 });
